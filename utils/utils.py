@@ -173,3 +173,112 @@ def int_to_bool_list(value: int, length=None) -> list:
         # Pad or truncate to match desired length
         bool_list = (bool_list + [False] * length)[:length]
     return bool_list
+
+
+
+class CarPickerDialog(ctk.CTkToplevel):
+    """Searchable list of known chassis codes (plus manual entry for modded
+    cars). `cars` is a list of dicts from utils.car_catalog.catalog().
+    result == (action, [codes]) where action is "garage" or "dealer", or None
+    when cancelled."""
+
+    FILTERS = ["All", "Original", "Custom"]
+
+    def __init__(self, master, cars, owned=None, title="Select Cars",
+                 width=500, height=680):
+        super().__init__(master)
+        self.title(title)
+        self.geometry(f"{width}x{height}")
+        self.minsize(width, 460)
+        self.grab_set()
+        self.focus()
+        self.protocol("WM_DELETE_WINDOW", self.on_cancel)
+
+        self.result = None
+        self.owned = set(owned or [])
+        self.cars = list(cars)
+        self.vars = {c["code"]: ctk.BooleanVar(value=False) for c in self.cars}
+        self.rows = {}
+
+        outer = ctk.CTkFrame(self)
+        outer.pack(padx=10, pady=10, fill="both", expand=True)
+
+        ctk.CTkLabel(outer, text="Search chassis, owner code or driver:",
+                     font=("Arial", 13, "bold")).pack(anchor="w", padx=5, pady=(5, 2))
+        self.search_var = ctk.StringVar()
+        self.search_var.trace_add("write", lambda *_: self.apply_filter())
+        search = ctk.CTkEntry(outer, textvariable=self.search_var,
+                              placeholder_text="e.g. AE86, R35, KH")
+        search.pack(fill="x", padx=5, pady=(0, 6))
+
+        self.kind_filter = ctk.CTkSegmentedButton(
+            outer, values=self.FILTERS, command=lambda _: self.apply_filter())
+        self.kind_filter.set("All")
+        self.kind_filter.pack(fill="x", padx=5, pady=(0, 6))
+
+        self.counter = ctk.CTkLabel(outer, text="")
+        self.counter.pack(anchor="w", padx=5)
+
+        self.scroll = ctk.CTkScrollableFrame(outer)
+        self.scroll.pack(fill="both", expand=True, pady=(2, 6))
+        for car in self.cars:
+            code = car["code"]
+            row = ctk.CTkFrame(self.scroll, fg_color="transparent")
+            tag = "" if car["kind"] == "Original" else f"  [{car['kind']}]"
+            owned_tag = "  (in garage)" if code in self.owned else ""
+            ctk.CTkCheckBox(row, text=f"{code}{tag}{owned_tag}",
+                            variable=self.vars[code],
+                            command=self.update_counter).pack(anchor="w", padx=5)
+            ctk.CTkLabel(row, text=car["note"], text_color="gray",
+                         font=("Arial", 11)).pack(anchor="w", padx=(34, 5))
+            self.rows[code] = row
+
+        ctk.CTkLabel(outer, text="Other chassis code (modded cars):").pack(anchor="w", padx=5)
+        self.manual = ctk.CTkEntry(outer, placeholder_text="type a code not in the list")
+        self.manual.pack(fill="x", padx=5, pady=(0, 8))
+
+        btns = ctk.CTkFrame(outer, fg_color="transparent")
+        btns.pack(pady=4)
+        ctk.CTkButton(btns, text="Add to garage", width=120,
+                      command=lambda: self.on_ok("garage")).pack(side="left", padx=6)
+        ctk.CTkButton(btns, text="Unlock in dealership", width=140,
+                      command=lambda: self.on_ok("dealer")).pack(side="left", padx=6)
+        ctk.CTkButton(btns, text="Cancel", width=80, fg_color="gray",
+                      command=self.on_cancel).pack(side="left", padx=6)
+
+        self.bind("<Escape>", lambda e: self.on_cancel())
+        self.apply_filter()
+        search.focus()
+        self.wait_window()
+
+    def apply_filter(self) -> None:
+        needle = self.search_var.get().strip().lower()
+        kind = self.kind_filter.get()
+        for row in self.rows.values():
+            row.pack_forget()
+        for car in self.cars:
+            if kind == "Original" and car["kind"] != "Original":
+                continue
+            if kind == "Custom" and car["kind"] == "Original":
+                continue
+            haystack = " ".join([car["code"], car["owner"], car["driver"]]).lower()
+            if needle in haystack:
+                self.rows[car["code"]].pack(fill="x", pady=2)
+        self.update_counter()
+
+    def update_counter(self) -> None:
+        picked = sum(1 for v in self.vars.values() if v.get())
+        self.counter.configure(text=f"{picked} selected / {len(self.cars)} known cars")
+
+    def on_ok(self, action: str) -> None:
+        picked = [c["code"] for c in self.cars if self.vars[c["code"]].get()]
+        extra = self.manual.get().strip()
+        if extra and extra not in picked:
+            picked.append(extra)
+        if picked:
+            self.result = (action, picked)
+            self.destroy()
+
+    def on_cancel(self) -> None:
+        self.result = None
+        self.destroy()

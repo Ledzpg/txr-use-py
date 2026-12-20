@@ -30,6 +30,9 @@ This fork makes the editor work with the save format written by current Tokyo Xt
 - **Python 3.11+ crash**: `set_player_data` used `str.__sizeof__()` comparisons as an "is empty" test, which only held on Python 3.10 and raised `ValueError` on newer versions. It now checks for empty strings directly.
 - **Use uesave 0.6.2**: the app expects the JSON layout emitted by `uesave` 0.6.x. The 0.7.x releases use a different schema-based layout and are **not** compatible. Download `uesave_cli-x86_64-pc-windows-msvc.zip` from [trumank/uesave v0.6.2](https://github.com/trumank/uesave/releases/tag/v0.6.2) and put `uesave.exe` in `bin/` (this folder is git-ignored).
 
+- **Car picker**: the *Add Car* button opens a searchable list of all 150 known chassis codes, filterable by Original / Custom. Cars can be added to the garage or just unlocked in the dealership (`CanBoughtCarNameIds_0`). Each entry shows its kind, the owner code, and the rival IDs (`Rival_xxxx` / `Boss_xxxx` / `Wan_xxxx`) whose rows in the game's rival table reference that code (`utils/car_rivals.json`). The game data has no readable driver names, so you can optionally map codes to names in `utils/car_drivers.json`. `LISTA-DE-CARROS.txt` has the full list.
+- **`Abrir TXR USE.bat`** (Windows): launches the editor with a Python that has `customtkinter` installed.
+
 Known limitation (also in upstream): the "Unlock vinyls/emblems/auras" patch raises `KeyError: 'UnlockAuras_0'` on saves that don't contain that key yet.
 
 Always keep a backup of your save; the editor writes one automatically (see below). Close the game (and pause Steam Cloud sync) before editing, otherwise the game overwrites your changes.

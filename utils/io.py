@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import shutil
@@ -444,7 +445,8 @@ def rm_vehicle(id) -> None:
 def add_vehicles(id: str, chassis: str) -> None:
     global json_data
 
-    temp_car = constants.PLC_TEMPLATE
+    # Work on a copy so adding several cars never reuses one mutated template
+    temp_car = copy.deepcopy(constants.PLC_TEMPLATE)
 
     temp_car["key"]["Int"] = id
     temp_car["value"]["Struct"]["Struct"]["CarNameId_0"]["Name"] = chassis
@@ -466,6 +468,33 @@ def add_vehicles(id: str, chassis: str) -> None:
         json.dump(json_data, file, indent=2)
     
     load_json()
+
+def unlock_dealer_cars(chassis_codes: list[str]) -> int:
+    # Make the given chassis codes purchasable in the dealership.
+    # Returns how many codes were newly unlocked.
+    global json_data
+
+    unlocked = (
+        json_data.get("root", {})
+        .get("properties", {})
+        .get("user_info_0", {})
+        .get("Struct", {})
+        .get("Struct", {})
+        .get("CanBoughtCarNameIds_0", {})
+        .get("Array", {})
+        .get("Base", {})
+    )
+
+    names = unlocked.setdefault("Name", [])
+    added = [code for code in dict.fromkeys(chassis_codes) if code not in names]
+    names.extend(added)
+
+    if added:
+        with open(constants.TMP_PATH, "w", encoding="utf-8") as file:
+            json.dump(json_data, file, indent=2)
+        load_json()
+
+    return len(added)
 
 def set_vehicle_preset(car: list) -> str:
     global json_data

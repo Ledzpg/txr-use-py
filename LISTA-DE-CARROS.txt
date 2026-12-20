@@ -1,0 +1,260 @@
+LISTA DE CODIGOS DE CARROS (chassi) - TXR USE
+============================================================
+Use no botao 'Add Car' do programa (aba Vehicles List).
+Total: 150 codigos  =  76 originais + 74 custom/variantes.
+
+Como ler o codigo:  <chassi base> + [Cu] + [De] + <codigo do dono>
+  - sem sufixo ......... carro ORIGINAL (de fabrica)
+  - 'Cu' ............... carro CUSTOM
+  - 'De' ............... variante (significado exato nao confirmado)
+  - codigo do dono ..... letras finais (ex.: KH). Carros com o mesmo codigo
+                         parecem ser do mesmo dono/piloto (VMGCuKH e GCZ32CuKH).
+  - ID do rival ........ linhas da tabela de rivais do jogo (Rival_xxxx, Boss_xxxx,
+                         Wan_xxxx) que citam esse codigo. O jogo NAO traz o nome do
+                         piloto como texto legivel, so esses IDs. Um ID pode citar
+                         o carro como principal ou secundario. Sem ID = nenhum rival
+                         usa o carro (so loja/garagem).
+  - Nome do piloto: se souber, preencha em utils/car_drivers.json (veja abaixo).
+
+Para carros modded, digite o codigo no campo 'Other chassis code'.
+
+
+############################################################
+# CARROS ORIGINAIS
+############################################################
+  AE86L           ID do rival: Rival_0160, Wan_0026
+  AE86T           ID do rival: Rival_0001, Wan_0033
+  AP1             ID do rival: Boss_0026, Wan_0036
+  BCNR33          ID do rival: Rival_0042
+  BK3P            ID do rival: Boss_0021, Rival_0038
+  BNR32           ID do rival: Boss_0025, Rival_0337
+  BNR34           ID do rival: Rival_0108
+  BPFJ3R          ID do rival: Boss_0019, Boss_0022, Rival_0319
+  CP9A            ID do rival: Rival_0059, Rival_0219, Wan_0014, Wan_0016, Wan_0017
+  CZ4A            ID do rival: Rival_0092, Rival_0093, Rival_0094, Rival_0096, Rival_0097, Rival_0103, Rival_0104, Rival_0105, Rival_0106, Rival_0107, Rival_0108, Rival_0175, Rival_0240, Rival_0241, Rival_0242, Wan_0019
+  DB06
+  DC2             ID do rival: Rival_0041, Wan_0045
+  DC5             ID do rival: Rival_0183, Wan_0046
+  DK4A            ID do rival: Rival_0081, Rival_0082, Rival_0083, Rival_0084, Rival_0085, Rival_0230, Wan_0065
+  EA21R           ID do rival: Rival_0278, Rival_0279, Rival_0283, Rival_0305, Rival_0306, Wan_0075
+  EK9             ID do rival: Boss_0036, Rival_0042, Wan_0055
+  FC3S            ID do rival: Rival_0118, Rival_0303, Rival_0321, Wan_0037
+  FD3S            ID do rival: Rival_0014, Rival_0017, Rival_0030, Rival_0032, Rival_0033, Rival_0034, Rival_0035, Rival_0078, Rival_0110, Rival_0113, Rival_0127, Rival_0134, Rival_0137, Rival_0140, Rival_0144, Rival_0148, Rival_0157, Rival_0185, Rival_0186, Rival_0217, Rival_0218, Rival_0227, Rival_0249, Rival_0250, Rival_0322, Wan_0015, Wan_0022, Wan_0029, Wan_0039, Wan_0040
+  FK2             ID do rival: Wan_0065
+  FL5             ID do rival: Rival_0181, Wan_0047
+  GC8             ID do rival: Rival_0063, Rival_0070, Rival_0114, Rival_0115
+  GCZ32           ID do rival: Rival_0047, Rival_0086, Rival_0231, Rival_0288, Wan_0075
+  GDBA            ID do rival: Boss_0039, Rival_0054, Rival_0074, Rival_0138, Rival_0150, Rival_0152, Rival_0153, Rival_0154
+  GDBC            ID do rival: Rival_0064, Rival_0077, Rival_0100, Rival_0101, Rival_0102, Rival_0111
+  GDBF            ID do rival: Rival_0057, Rival_0058, Rival_0073
+  GG3S            ID do rival: Rival_0091, Rival_0120, Rival_0325, Rival_0326
+  GGH35W          ID do rival: Wan_0059
+  GRS184          ID do rival: Rival_0019, Rival_0076, Rival_0203, Rival_0332
+  GRX133          ID do rival: Rival_0124, Wan_0011, Wan_0051
+  GSJ15W          ID do rival: Wan_0056
+  GXPA16          ID do rival: Wan_0058
+  HA36S           ID do rival: Rival_0282, Rival_0311, Wan_0064
+  JB7             ID do rival: Wan_0054
+  JW5             ID do rival: Wan_0038
+  JZA70           ID do rival: Rival_0072, Rival_0228
+  JZA80           ID do rival: Rival_0015, Rival_0109, Rival_0116, Rival_0121, Rival_0123, Rival_0126, Rival_0141, Rival_0146, Rival_0156, Rival_0158, Rival_0176, Rival_0199, Rival_0247, Rival_0248, Wan_0008, Wan_0036
+  JZX100          ID do rival: Rival_0056, Wan_0074
+  KPGC10          ID do rival: Rival_0333, Wan_0028, Wan_0062
+  KRPS13          ID do rival: Rival_0021, Rival_0023, Rival_0024, Rival_0026, Rival_0131, Rival_0149, Rival_0184, Rival_0232, Wan_0021, Wan_0023, Wan_0034
+  L152S           ID do rival: Rival_0286, Rival_0287
+  LA400K          ID do rival: Rival_0280, Rival_0281, Rival_0284
+  LFA10
+  MH21S           ID do rival: Rival_0222, Rival_0223, Rival_0285
+  NA2
+  NA2M            ID do rival: Boss_0003, Rival_0212, Rival_0319
+  NA8C            ID do rival: Rival_0276, Rival_0309, Rival_0323
+  NB8C            ID do rival: Rival_0312, Rival_0324
+  NC1             ID do rival: Rival_0037, Rival_0038, Rival_0051, Rival_0180, Rival_0317, Rival_0318, Wan_0067
+  NC1M
+  NCP31           ID do rival: Rival_0095, Rival_0225, Rival_0310, Rival_0313, Wan_0010
+  ND5RC           ID do rival: Rival_0018, Rival_0277
+  PP1             ID do rival: Wan_0045
+  PS13            ID do rival: Rival_0065, Rival_0301, Rival_0302, Rival_0304
+  R35             ID do rival: Rival_0190, Rival_0196, Rival_0266, Rival_0267, Rival_0268, Rival_0269, Rival_0270
+  R35M            ID do rival: Boss_0034, Rival_0048, Rival_0155, Rival_0174, Rival_0188, Rival_0254, Rival_0264, Rival_0265, Wan_0044
+  R35M2           ID do rival: Wan_0048
+  RZ34            ID do rival: Rival_0049, Wan_0057
+  S14             ID do rival: Rival_0300, Wan_0042, Wan_0061
+  S15             ID do rival: Rival_0006, Rival_0007, Rival_0008, Rival_0009, Rival_0010, Rival_0011, Rival_0012, Rival_0020, Rival_0022, Rival_0025, Rival_0028, Rival_0060, Rival_0062, Rival_0075, Rival_0088, Rival_0125, Rival_0132, Rival_0259, Wan_0027, Wan_0043
+  S30             ID do rival: Wan_0019, Wan_0041
+  SE3P            ID do rival: Rival_0031, Rival_0036, Rival_0067, Rival_0068, Rival_0129, Rival_0171, Rival_0172, Wan_0026
+  UCF31           ID do rival: Rival_0204, Rival_0207, Wan_0066
+  URZ100          ID do rival: Rival_0052
+  USC10           ID do rival: Rival_0335
+  VAB             ID do rival: Rival_0098, Rival_0099, Rival_0151, Rival_0168, Rival_0200, Rival_0239, Rival_0243, Rival_0244
+  VBH
+  VMG             ID do rival: Rival_0061, Rival_0169, Rival_0182, Rival_0220, Rival_0221, Rival_0224
+  VNH             ID do rival: Rival_0130, Rival_0165, Rival_0166, Rival_0167, Rival_0246
+  Z16A            ID do rival: Rival_0229
+  Z33             ID do rival: Boss_0038, Rival_0029, Rival_0039, Rival_0040, Rival_0043, Rival_0044, Rival_0133, Rival_0135, Rival_0136, Rival_0139, Rival_0170, Rival_0173, Rival_0179, Wan_0013, Wan_0018, Wan_0024, Wan_0033, Wan_0046
+  Z34             ID do rival: Rival_0027, Rival_0045, Rival_0046, Rival_0145, Rival_0178, Rival_0187, Rival_0197, Rival_0205, Rival_0206, Rival_0210, Rival_0251, Rival_0252, Rival_0253, Wan_0009, Wan_0030
+  ZC33S           ID do rival: Rival_0292, Rival_0293, Rival_0307, Rival_0308
+  ZC6             ID do rival: Boss_0029, Boss_0035, Rival_0260
+  ZD8             ID do rival: Boss_0030, Rival_0258, Rival_0289, Rival_0297, Rival_0298, Rival_0299, Rival_0330
+  ZN6             ID do rival: Rival_0016, Rival_0066, Rival_0087, Rival_0198, Rival_0208, Rival_0209, Rival_0273, Wan_0077
+  ZN8             ID do rival: Boss_0008, Boss_0010, Boss_0032, Boss_0033, Rival_0211, Rival_0255, Rival_0256, Rival_0295, Rival_0296
+
+############################################################
+# CARROS CUSTOM / VARIANTES  (agrupados pelo chassi base)
+############################################################
+AE86L
+  AE86LCuGA        Custom          codigo do dono: GA  ID do rival: Wan_0012, Wan_0027
+  AE86LCuRM        Custom          codigo do dono: RM  ID do rival: Rival_0161, Rival_0162, Rival_0163, Rival_0274, Wan_0029
+
+AE86T
+  AE86TCuRG        Custom          codigo do dono: RG  ID do rival: Rival_0098, Rival_0099, Rival_0100, Rival_0101, Rival_0102, Wan_0034
+
+AP1
+  AP1CuRW          Custom          codigo do dono: RW  ID do rival: Rival_0174, Rival_0175, Rival_0176, Rival_0178, Rival_0179, Rival_0180, Wan_0061
+
+BCNR33
+  BCNR33CuSI2      Custom          codigo do dono: SI2  ID do rival: Rival_0040, Rival_0196, Rival_0197, Rival_0198, Rival_0199, Rival_0200, Rival_0203, Rival_0204
+
+BK3P
+  BK3PCuPG         Custom          codigo do dono: PG  ID do rival: Rival_0037
+
+BNR32
+  BNR32CuCM        Custom          codigo do dono: CM  ID do rival: Boss_0026, Rival_0013, Rival_0050, Rival_0053, Rival_0069, Rival_0071, Rival_0142, Rival_0143, Rival_0147, Rival_0189, Rival_0191, Rival_0192, Rival_0193, Rival_0213, Rival_0226, Rival_0261, Rival_0331
+
+BNR34
+  BNR34CuEM        Custom          codigo do dono: EM  ID do rival: Rival_0107
+  BNR34CuKO        Custom          codigo do dono: KO  ID do rival: Rival_0106
+  BNR34CuZE        Custom          codigo do dono: ZE  ID do rival: Boss_0001, Boss_0002, Boss_0004, Boss_0005, Boss_0006, Boss_0007, Boss_0011, Boss_0012, Boss_0013, Boss_0014, Boss_0015, Boss_0016, Boss_0017, Boss_0018, Boss_0019, Boss_0020, Boss_0021, Boss_0022, Boss_0023, Boss_0024, Boss_0025, Boss_0026, Boss_0035, Boss_0036, Boss_0037, Boss_0038, Boss_0039, Boss_0040, Boss_0041, Rival_0105, Wan_0012
+
+BPFJ3R
+  BPFJ3RCuGS       Custom          codigo do dono: GS  ID do rival: Rival_0318
+
+CZ4A
+  CZ4ACuCM         Custom          codigo do dono: CM  ID do rival: Boss_0016
+  CZ4ACuSB         Custom          codigo do dono: SB  ID do rival: Boss_0041, Wan_0028
+  CZ4ACuSE         Custom          codigo do dono: SE  ID do rival: Boss_0015, Wan_0030
+  CZ4ACuXN         Custom          codigo do dono: XN  ID do rival: Wan_0031
+
+DB06
+  DB06CuIN         Custom          codigo do dono: IN  ID do rival: Wan_0043
+  DB06CuTS         Custom          codigo do dono: TS  ID do rival: Wan_0044, Wan_0072
+
+DK4A
+  DK4ACuWF         Custom          codigo do dono: WF  ID do rival: Rival_0080, Wan_0066
+
+EA21R
+  EA21RCuDR        Custom          codigo do dono: DR  ID do rival: Wan_0070, Wan_0076
+
+FD3S
+  FD3SCuDF         Custom          codigo do dono: DF  ID do rival: Boss_0017
+  FD3SCuSN         Custom          codigo do dono: SN
+  FD3SCuTG         Custom          codigo do dono: TG  ID do rival: Boss_0007
+  FD3SCuWC         Custom          codigo do dono: WC
+
+GCZ32
+  GCZ32CuKH        Custom          codigo do dono: KH
+  GCZ32CuSA        Custom          codigo do dono: SA  ID do rival: Rival_0336
+
+GDBF
+  GDBFCuLC         Custom          codigo do dono: LC  ID do rival: Wan_0063
+
+GRS184
+  GRS184CuSR       Custom          codigo do dono: SR  ID do rival: Rival_0334
+
+GXPA16
+  GXPA16CuSA       Custom          codigo do dono: SA  ID do rival: Wan_0073
+
+JZA70
+  JZA70CuFM        Custom          codigo do dono: FM  ID do rival: Rival_0338
+  JZA70CuTU        Custom          codigo do dono: TU  ID do rival: Wan_0052
+
+JZA80
+  JZA80CuDeFT      Custom variant  codigo do dono: FT  ID do rival: Wan_0076
+  JZA80CuNA        Custom          codigo do dono: NA
+  JZA80CuSH        Custom          codigo do dono: SH
+  JZA80CuSN        Custom          codigo do dono: SN
+  JZA80CuST        Custom          codigo do dono: ST  ID do rival: Boss_0006
+  JZA80DeBO        Variant         codigo do dono: BO
+
+JZX100
+  JZX100CuIT       Custom          codigo do dono: IT
+
+LA400K
+  LA400KCuGL       Custom          codigo do dono: GL  ID do rival: Wan_0031
+  LA400KCuTD       Custom          codigo do dono: TD  ID do rival: Boss_0020
+
+LFA10
+  LFA10CuCD        Custom          codigo do dono: CD  ID do rival: Wan_0078
+
+NA2
+  NA2CuDeLB        Custom variant  codigo do dono: LB  ID do rival: Rival_0314
+  NA2CuLD          Custom          codigo do dono: LD  ID do rival: Boss_0037
+  NA2DeRK          Variant         codigo do dono: RK
+
+NC1
+  NC1CuRE          Custom          codigo do dono: RE
+
+NC1M
+  NC1MCuFM         Custom          codigo do dono: FM  ID do rival: Rival_0315
+  NC1MCuFW         Custom          codigo do dono: FW  ID do rival: Rival_0316
+
+R35M
+  R35MCuEX         Custom          codigo do dono: EX
+  R35MCuSI         Custom          codigo do dono: SI
+
+RZ34
+  RZ34CuMD         Custom          codigo do dono: MD
+
+S30
+  S30CuUN          Custom          codigo do dono: UN
+
+SE3P
+  SE3PCuMA         Custom          codigo do dono: MA  ID do rival: Boss_0002
+  SE3PCuMC         Custom          codigo do dono: MC
+
+VAB
+  VABCuCD          Custom          codigo do dono: CD
+  VABCuDeCD        Custom variant  codigo do dono: CD  ID do rival: Wan_0050
+  VABCuYT          Custom          codigo do dono: YT  ID do rival: Boss_0014
+  VABDeDA          Variant         codigo do dono: DA
+
+VBH
+  VBHCuPL          Custom          codigo do dono: PL  ID do rival: Wan_0071
+  VBHCuTL          Custom          codigo do dono: TL  ID do rival: Boss_0025
+
+VMG
+  VMGCuKD          Custom          codigo do dono: KD  ID do rival: Boss_0011, Boss_0012
+  VMGCuKH          Custom          codigo do dono: KH
+  VMGCuKO          Custom          codigo do dono: KO  ID do rival: Boss_0013
+
+Z16A
+  Z16ACuDS         Custom          codigo do dono: DS  ID do rival: Boss_0004
+  Z16ACuON         Custom          codigo do dono: ON
+  Z16ACuSK         Custom          codigo do dono: SK
+
+Z33
+  Z33CuKD          Custom          codigo do dono: KD
+
+Z34
+  Z34CuMR          Custom          codigo do dono: MR  ID do rival: Boss_0005
+
+ZC6
+  ZC6CuJA          Custom          codigo do dono: JA
+
+ZD8
+  ZD8CuDW          Custom          codigo do dono: DW  ID do rival: Boss_0018, Boss_0023
+  ZD8CuTR          Custom          codigo do dono: TR  ID do rival: Rival_0329
+
+ZN6
+  ZN6CuBH          Custom          codigo do dono: BH  ID do rival: Boss_0001
+  ZN6CuRG          Custom          codigo do dono: RG  ID do rival: Rival_0271
+  ZN6CuRG2         Custom          codigo do dono: RG2  ID do rival: Rival_0272
+
+ZN8
+  ZN8CuRS          Custom          codigo do dono: RS  ID do rival: Boss_0024
+  ZN8CuRZ          Custom          codigo do dono: RZ  ID do rival: Rival_0294
+
+
+# Para registrar o nome do piloto: edite utils/car_drivers.json, ex.:
+#   { "AE86TCuRG": "Nome do Piloto", "ZN6CuRG": "Nome do Piloto" }
+# O nome aparece no seletor do programa e e usado na busca.

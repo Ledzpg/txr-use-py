@@ -4,6 +4,7 @@ import utils.constants
 import utils.io
 import utils.utils
 import utils.patch
+import utils.car_catalog
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("green")
@@ -147,15 +148,31 @@ class control_section(ctk.CTkFrame):
             messagebox.showinfo("Car removed!", f"Car #{last_data[0]} {last_data[1]} has been removed")
 
     def button_add_car_callback (self) -> None:
-        chassis = ctk.CTkInputDialog(text="Enter desired car chassis:", title="Input Car Chassis")
-        chassis = chassis.get_input()
-        if chassis:
+        owned, _ = utils.io.get_car_list()
+        picker = utils.utils.CarPickerDialog(
+            self,
+            cars=utils.car_catalog.catalog(),
+            owned=owned,
+            title="Select Cars",
+        )
+        if not picker.result:
+            return
+
+        action, codes = picker.result
+        if action == "dealer":
+            added = utils.io.unlock_dealer_cars(codes)
+            messagebox.showinfo("Dealership",
+                                f"{added} car(s) unlocked in the dealership"
+                                f" ({len(codes) - added} already available).")
+            return
+
+        for chassis in codes:
             count = utils.io.get_player_car_count()
             count = utils.io.increment_player_car_count(count)
             utils.io.add_vehicles(count, chassis)
-            self.open_act_vehicle_list_handler()
-            messagebox.showinfo("New Car",
-                                "New car has been aded to your garage!")
+        self.open_act_vehicle_list_handler()
+        messagebox.showinfo("New Car",
+                            f"{len(codes)} car(s) added to your garage!")
     
     def button_patch_callback(self) -> None:
         if self.save_dir:
