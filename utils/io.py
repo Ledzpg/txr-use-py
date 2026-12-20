@@ -9,6 +9,7 @@ from customtkinter import filedialog
 from pathlib import Path
 from enum import IntFlag
 from . import constants
+from . import car_setup
 
 default_start_dir = None
 default_backup_dir = None
@@ -650,3 +651,35 @@ def json_to_sav(path: str) -> None:
 
     with open(path, "wb") as file:
         file.write(payload)
+
+# ----- Per-car setup (paint, plate, suspension, gearing, tires, brakes) -----
+def _find_car_struct(id: int) -> dict | None:
+    my_cars = (
+        json_data.get("root", {})
+        .get("properties", {})
+        .get("user_info_0", {})
+        .get("Struct", {})
+        .get("Struct", {})
+        .get("MyCars_0", {})
+        .get("Map", [])
+    )
+    car = next((c for c in my_cars if c["key"]["Int"] == id), None)
+    return car["value"]["Struct"]["Struct"] if car else None
+
+
+def get_car_setup(id: int) -> dict | None:
+    car = _find_car_struct(id)
+    return car_setup.read_setup(car) if car else None
+
+
+def set_car_setup(id: int, setup: dict) -> None:
+    # Validate everything first so a bad value never leaves the car half-edited
+    normalized = car_setup.normalize_setup(setup)
+    car = _find_car_struct(id)
+    if car is None:
+        raise ValueError(f"Car #{id} not found")
+    car_setup.write_setup(car, normalized)
+
+    with open(constants.TMP_PATH, "w", encoding="utf-8") as file:
+        json.dump(json_data, file, indent=2)
+    load_json()

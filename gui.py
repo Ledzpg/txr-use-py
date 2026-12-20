@@ -5,6 +5,7 @@ import utils.io
 import utils.utils
 import utils.patch
 import utils.car_catalog
+import utils.car_setup
 
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("green")
@@ -90,7 +91,8 @@ class control_section(ctk.CTkFrame):
     def button_save_callback(self, event=None) -> None:
         if (self.save_dir):
             utils.io.backup_save_file(self.save_dir)
-            self.button_apply_callback()
+            if not self.button_apply_callback():
+                return
             # utils.io.backup_save_file(self.save_dir) # TO DO HERE
             utils.io.json_to_sav(self.save_dir)
             messagebox.showinfo("Save Complete", "All change(s) has been saved!")
@@ -102,13 +104,24 @@ class control_section(ctk.CTkFrame):
         # proceed to convert the json to sav if path exist
         if (saveas_dir):
             utils.io.backup_save_file(saveas_dir)
-            self.button_apply_callback()
+            if not self.button_apply_callback():
+                return
             utils.io.json_to_sav(saveas_dir)
             messagebox.showinfo("Save Complete", "All change(s) has been saved!")
         else:
             pass
         
-    def button_apply_callback(self) -> None:
+    def button_apply_callback(self) -> bool:
+        # Check the vehicle setup first, so a bad value cancels everything
+        id = self.vehicle_list.get_last_selected_id()
+        setup = self.vehicle_setup.collect() if id != 0 else None
+        if setup is not None:
+            try:
+                utils.car_setup.normalize_setup(setup)
+            except ValueError as err:
+                messagebox.showerror("Vehicle Setup", f"Nothing was applied.\n\n{err}")
+                return False
+
         # We save the player data first
         data = self.player_data.get_entry_player_data()
         utils.io.set_player_data(data)
@@ -118,9 +131,12 @@ class control_section(ctk.CTkFrame):
         if id != 0:
             data = self.vehicle_upgrades.get_optionMenu_edit(id)
             utils.io.set_vehicle_upgrade(data, id)
+            if setup is not None:
+                utils.io.set_car_setup(id, setup)
         
         # Now we refresh player stats
         self.open_act_player_stats_handler()
+        return True
 
     def button_export_prst_callback(self) -> None:
         last_data = self.vehicle_list.get_last_selected_vehicle()
@@ -132,6 +148,7 @@ class control_section(ctk.CTkFrame):
         last_data = self.vehicle_list.get_last_selected_vehicle()
         ret = utils.io.set_vehicle_preset(last_data)
         self.vehicle_upgrades.get_vehicle_upgrades()
+        self.vehicle_setup.load()
         if ret:
             messagebox.showinfo("Car Preset Imported!", f"Preset has been applied to #{last_data[0]}-{last_data[1]}")
 
@@ -418,6 +435,7 @@ class vehicle_list_tab(ctk.CTkScrollableFrame):
         # Update UI element in Control frame, and Vehicle Upgrades attribute
         self.control_frame.show_last_selected()
         self.vehicle_upgrades.get_vehicle_upgrades()
+        self.vehicle_setup.load()
         
         # Print the button's unique ID to the console
         # print(f"Button clicked: ID {id}")
@@ -539,6 +557,186 @@ class vehicle_upgrade_tab(ctk.CTkFrame):
         utils.utils.ToolTip(self.levels[15], "Your vehicle mileages.\n"
                                             "Should write the decimal using period/dot (.)")
         
+class vehicle_setup_tab(ctk.CTkScrollableFrame):
+    """Per-car setup: plate, paint, suspension, gearing, tires and brakes."""
+
+    def __init__(self, master, **kwargs) -> None:
+        super().__init__(master, **kwargs)
+
+        self.grid(row=0, column=0, sticky="nsew")
+        master.grid_columnconfigure(0, weight=1)
+        master.grid_rowconfigure(0, weight=1)
+        self.grid_columnconfigure(1, weight=1)
+
+        self.loaded_id = 0
+        self.vars = {}
+        self.show_message("Select a car in 'Vehicles List' first.")
+
+    def clean_widget(self) -> None:
+        for widget in self.winfo_children():
+            widget.destroy()
+        self.vars = {}
+        self.loaded_id = 0
+
+    def show_message(self, text: str) -> None:
+        self.clean_widget()
+        ctk.CTkLabel(self, text=text).grid(row=0, column=0, columnspan=2, padx=10, pady=10)
+
+    # ----- Building blocks -----
+    def _section(self, title: str) -> None:
+        self._row += 1
+        ctk.CTkLabel(self, text=title, font=ctk.CTkFont(weight="bold")).grid(
+            row=self._row, column=0, columnspan=2, padx=10, pady=(14, 2), sticky="w")
+
+    def _entry(self, name: str, label: str, value, width: int = 120) -> ctk.StringVar:
+        self._row += 1
+        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        var = ctk.StringVar(value=str(value))
+        ctk.CTkEntry(self, textvariable=var, width=width).grid(
+            row=self._row, column=1, padx=10, pady=3, sticky="e")
+        self.vars[name] = var
+        return var
+
+    def _option(self, name: str, label: str, values, value, width: int = 160) -> None:
+        self._row += 1
+        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        var = ctk.StringVar(value=str(value))
+        ctk.CTkComboBox(self, values=list(values), variable=var, width=width,
+                        state="readonly").grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        self.vars[name] = var
+
+    def _switch(self, name: str, label: str, value: bool) -> None:
+        self._row += 1
+        var = ctk.BooleanVar(value=bool(value))
+        ctk.CTkSwitch(self, text=label, variable=var).grid(
+            row=self._row, column=0, columnspan=2, padx=10, pady=3, sticky="w")
+        self.vars[name] = var
+
+    def _color(self, name: str, label: str, value: str) -> None:
+        self._row += 1
+        ctk.CTkLabel(self, text=label).grid(row=self._row, column=0, padx=10, pady=3, sticky="w")
+        holder = ctk.CTkFrame(self, fg_color="transparent")
+        holder.grid(row=self._row, column=1, padx=10, pady=3, sticky="e")
+        var = ctk.StringVar(value=value)
+        swatch = ctk.CTkLabel(holder, text="", width=28, height=22, corner_radius=4, fg_color=value)
+        swatch.pack(side="left", padx=(0, 6))
+        ctk.CTkEntry(holder, textvariable=var, width=90).pack(side="left", padx=(0, 6))
+
+        def refresh(*_):
+            text = var.get().strip()
+            if len(text) == 7 and text.startswith("#"):
+                try:
+                    swatch.configure(fg_color=text)
+                except Exception:
+                    pass
+
+        def pick():
+            from tkinter import colorchooser
+            chosen = colorchooser.askcolor(color=var.get(), title=label)[1]
+            if chosen:
+                var.set(chosen)
+
+        var.trace_add("write", refresh)
+        ctk.CTkButton(holder, text="Pick", width=46, command=pick).pack(side="left")
+        self.vars[name] = var
+
+    # ----- Load / collect -----
+    def load(self) -> None:
+        id = self.vehicle_list.get_last_selected_id()
+        setup = utils.io.get_car_setup(id) if id != 0 else None
+        if setup is None:
+            self.show_message("Select a car in 'Vehicles List' first.")
+            return
+
+        self.clean_widget()
+        self.loaded_id = id
+        self._row = -1
+        cs = utils.car_setup
+
+        self._section("Gearing")
+        gears = setup["gears"]
+        self._row += 1
+        ctk.CTkLabel(self, text=f"Number of gears: {gears['count']} (cannot be changed)").grid(
+            row=self._row, column=0, columnspan=2, padx=10, pady=3, sticky="w")
+        for i, ratio in enumerate(gears["ratios"], start=1):
+            self._entry(f"gear{i}", f"Gear {i}", ratio)
+        self._entry("final", "Final gear", gears["final"])
+        self._entry("reverse", "Reverse gear", gears["reverse"])
+
+        self.setting_keys = []
+        shown = None
+        for section, key, label in cs.SETTING_FIELDS:
+            if key not in setup["settings"]:
+                continue
+            if section != shown:
+                self._section(section)
+                shown = section
+            self._entry(f"set_{key}", label, setup["settings"][key])
+            self.setting_keys.append(key)
+
+        self._section("Tires")
+        tires = setup["tires"]
+        for side in ("front", "rear"):
+            self._option(f"tire_{side}_type", f"{side.title()} tire compound",
+                         cs.TIRE_TYPES, tires[f"{side}_type"], width=120)
+            for key, label in cs.TIRE_FIELDS:
+                self._entry(f"tire_{side}_{key}", f"{side.title()} {label.lower()}", tires[side][key])
+
+        self._section("Brake discs")
+        for side in ("front", "rear"):
+            for key, label in cs.BRAKE_FIELDS:
+                self._entry(f"brake_{side}_{key}", f"{side.title()} {label.lower()}",
+                            setup["brakes"][side][key])
+
+        self._section("Paint")
+        paint = setup["paint"]
+        self._switch("genuine", "Use factory color (turn off to use the custom colors below)", paint["genuine"])
+        self._entry("main_index", "Factory body color index", paint["main_index"])
+        self._entry("sub_index", "Factory sub color index (-1 = none)", paint["sub_index"])
+        for slot, title in (("main", "Custom main color"), ("sub", "Custom sub color")):
+            self._switch(f"{slot}_enabled", f"{title}: enabled", paint[slot]["enabled"])
+            self._color(f"{slot}_color", f"{title}", paint[slot]["color"])
+            self._entry(f"{slot}_metal", f"{title}: metallic (0-1)", paint[slot]["metal"])
+            self._entry(f"{slot}_matte", f"{title}: matte (0-1)", paint[slot]["matte"])
+
+        self._section("License plate")
+        plate = setup["plate"]
+        self._option("plate_area", "Area", cs.PLATE_AREAS, plate["area"], width=200)
+        for key, label in cs.PLATE_NUMBERS:
+            self._entry(f"plate_{key}", label, plate[key])
+
+        self._row += 1
+        ctk.CTkLabel(self, justify="left", text_color="gray",
+                     text="The game's own limits for these values are not checked here.\n"
+                          "Keep values close to what the game menus allow.\n"
+                          "Use Apply (or Save) to write the changes.").grid(
+            row=self._row, column=0, columnspan=2, padx=10, pady=(14, 6), sticky="w")
+
+    def collect(self) -> dict | None:
+        """Current form values (text as typed), or None if no car is loaded."""
+        if not self.loaded_id or not self.vars:
+            return None
+        v = {name: var.get() for name, var in self.vars.items()}
+        cs = utils.car_setup
+        count = len([n for n in v if n.startswith("gear") and n[4:].isdigit()])
+        paint = {"genuine": v["genuine"], "main_index": v["main_index"], "sub_index": v["sub_index"]}
+        for slot in ("main", "sub"):
+            paint[slot] = {"enabled": v[f"{slot}_enabled"], "color": v[f"{slot}_color"],
+                           "metal": v[f"{slot}_metal"], "matte": v[f"{slot}_matte"]}
+        return {
+            "settings": {key: v[f"set_{key}"] for key in self.setting_keys},
+            "gears": {"ratios": [v[f"gear{i}"] for i in range(1, count + 1)],
+                      "final": v["final"], "reverse": v["reverse"]},
+            "plate": {"area": v["plate_area"], **{k: v[f"plate_{k}"] for k, _ in cs.PLATE_NUMBERS}},
+            "paint": paint,
+            "tires": {
+                "front_type": v["tire_front_type"], "rear_type": v["tire_rear_type"],
+                **{side: {k: v[f"tire_{side}_{k}"] for k, _ in cs.TIRE_FIELDS} for side in ("front", "rear")},
+            },
+            "brakes": {side: {k: v[f"brake_{side}_{k}"] for k, _ in cs.BRAKE_FIELDS}
+                       for side in ("front", "rear")},
+        }
+
 class status_section(ctk.CTkFrame):
     def __init__(self, master, **kwargs) -> None:
         super().__init__(master, **kwargs)
@@ -626,6 +824,10 @@ class App(ctk.CTk):
         self.vehicle_upgrades_tab = self.tab_view.add("Vehicle Upgrades")
         self.vehicle_upgrades = vehicle_upgrade_tab(self.vehicle_upgrades_tab)
 
+        # Vehicle setup (plate, paint, suspension, gearing, tires, brakes)
+        self.vehicle_setup_tab = self.tab_view.add("Vehicle Setup")
+        self.vehicle_setup = vehicle_setup_tab(self.vehicle_setup_tab)
+
         # We set controllers & keybinds here
         self.set_controller()
         self.set_keybind()
@@ -635,6 +837,7 @@ class App(ctk.CTk):
         self.player_data.control_frame = self.control_frame
         self.vehicle_list.control_frame = self.control_frame
         self.vehicle_upgrades.control_frame = self.control_frame
+        self.vehicle_setup.control_frame = self.control_frame
 
         self.player_stats.control_frame = self.control_frame
         self.player_stats.vehicle_list = self.vehicle_list
@@ -642,11 +845,14 @@ class App(ctk.CTk):
         # Tab with Tab
         self.vehicle_list.vehicle_upgrades = self.vehicle_upgrades
         self.vehicle_upgrades.vehicle_list = self.vehicle_list
+        self.vehicle_list.vehicle_setup = self.vehicle_setup
+        self.vehicle_setup.vehicle_list = self.vehicle_list
         
         # Reference for control_frame
         self.control_frame.player_data = self.player_data
         self.control_frame.vehicle_list = self.vehicle_list
         self.control_frame.vehicle_upgrades = self.vehicle_upgrades
+        self.control_frame.vehicle_setup = self.vehicle_setup
         self.control_frame.tab_view = self.tab_view
 
         self.control_frame.player_stats = self.player_stats
@@ -673,6 +879,9 @@ class App(ctk.CTk):
         if current_tab == "Vehicle Upgrades":
             self.control_frame.hide_car_rm_add()
             self.control_frame.show_preset_io()
+        if current_tab == "Vehicle Setup":
+            self.control_frame.hide_car_rm_add()
+            self.control_frame.hide_preset_io()
         if current_tab == "Player Data":
             self.control_frame.hide_car_rm_add()
             self.control_frame.hide_preset_io()
