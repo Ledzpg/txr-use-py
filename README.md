@@ -1,3 +1,11 @@
+> [!IMPORTANT]
+> ## This project moved: it is now [Shutoko Garage](https://github.com/Ledzpg/shutoko-garage)
+> This fork grew into a project of its own, with a new interface, a car catalog, an opponent guide and a Windows program that needs no installation. **[Go to the new page](https://github.com/Ledzpg/shutoko-garage)** or **[download it](https://github.com/Ledzpg/shutoko-garage/releases/latest)**. This repository is no longer updated.
+>
+> **O projeto mudou de lugar: agora ele é o [Shutoko Garage](https://github.com/Ledzpg/shutoko-garage/blob/main/README.pt-BR.md).** Este repositório não recebe mais atualizações.
+>
+> The original program, by rafliard23, is at [rafliard23/txr-use-py](https://github.com/rafliard23/txr-use-py).
+
 # Tokyo Xtreme Racer - Save Editor
 
 <img src="https://raw.githubusercontent.com/rafliard23/txr-use-py/refs/heads/main/img/txr_use-main_banner.png">
